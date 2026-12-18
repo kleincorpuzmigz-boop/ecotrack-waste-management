@@ -9,7 +9,7 @@ const path = require("path");
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(__dirname));
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
@@ -161,6 +161,11 @@ app.get("/api/dashboard", auth, allow("admin"), async (req,res) => {
   res.json({bins, reports, requests});
 });
 
-app.get("*", (req,res) => res.sendFile(path.join(__dirname,"public","index.html")));
-const port=process.env.PORT || 3000;
-app.listen(port,()=>console.log(`EcoTrack running at http://localhost:${port}`));
+app.get("*", (req,res) => res.sendFile(path.join(__dirname,"index.html")));
+
+if (!process.env.VERCEL) {
+  const port=process.env.PORT || 3000;
+  app.listen(port,()=>console.log(`EcoTrack running at http://localhost:${port}`));
+}
+
+module.exports = app;
